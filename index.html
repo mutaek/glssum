@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>글썸 - 디자이너가 말아주는 글로 만드는 썸네일</title>
+    
+    <meta name="description" content="카톡 썸네일 2:1 비율 완벽 지원. 디자인 고민 없이 텍스트만 넣으면 끝. 무료 썸네일 메이커 글썸.">
+    <meta property="og:title" content="글썸 - 10초 만에 끝내는 썸네일">
+    <meta property="og:description" content="카톡 2:1 비율부터 유튜브까지, 텍스트만 입력하세요.">
+    
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <aside class="sidebar left-panel">
+            <header>
+                <h1>글썸</h1>
+                <p>디자이너가 말아주는 글로 만드는 썸네일</p>
+            </header>
+            
+            <div class="control-group">
+                <label>텍스트 입력</label>
+                <textarea id="inputTitle" rows="4" maxlength="40" placeholder="제목 입력 (최대 40자, 엔터 가능)">글로 만드는 썸네일</textarea>
+                
+                <input type="text" id="inputSubtitle" maxlength="16" placeholder="소제목 / 카테고리" value="디자이너가 말아주는">
+                <input type="text" id="inputAuthor" maxlength="16" placeholder="서명 (블로그명)" value="글썸_Glssum">
+            </div>
+
+            <div class="control-group">
+                <label>사이즈 선택</label>
+                <select id="selectSize">
+                    <option value="blog">블로그 (2:1) - 추천</option>
+                    <option value="wide">유튜브 와이드 (16:9)</option>
+                    <option value="square">인스타 스퀘어 (1:1)</option>
+                    <option value="custom">직접 입력 (Custom)</option>
+                </select>
+
+                <div id="customInputArea" class="custom-size-inputs hidden">
+					<input type="number" id="inputWidth" placeholder="가로" value="1200" min="100" max="2000">
+					<span>x</span>
+					<input type="number" id="inputHeight" placeholder="세로" value="600" min="100" max="2000">
+				</div>
+            </div>
+
+            <div class="control-group">
+                <label>디자인 테마</label>
+                <div class="theme-grid" id="themeList">
+                    </div>
+            </div>
+
+            <div class="control-group">
+                <label>데코레이션</label>
+                <div class="button-row">
+                    <button id="btnRandomIcon" class="btn-secondary" style="flex: 1;">🎲 아이콘 랜덤</button>
+                    <button id="btnRemoveIcon" class="btn-secondary" style="width: 50px;" title="아이콘 삭제">🗑️</button>
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button id="btnReset" class="btn-text">↺ 기본값으로 초기화</button>
+            </div>
+
+            <div class="save-status" id="saveStatus">✨ 설정이 자동 저장되었습니다.</div>
+        </aside>
+
+
+        <main class="center-panel">
+            <div class="canvas-wrapper-outer">
+                <div class="canvas-container">
+                    
+                    <div id="captureArea" class="thumbnail-canvas blog-size">
+                        
+                        <div id="mockupOverlay" class="mockup-overlay hidden">
+                            <div class="guide-box"></div>
+                            <div class="guide-label">Safe Area</div>
+                        </div>
+
+                        <div class="content-wrapper">
+                            <div id="decoIcon" class="deco-icon hidden">🚀</div>
+                            <div class="text-group">
+                                <span id="displaySubtitle" class="subtitle">디자이너가 말아주는</span>
+                                <h2 id="displayTitle" class="title">글로 만드는 썸네일</h2>
+                            </div>
+                            <span id="displayAuthor" class="author">글썸_Glssum</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="view-controls">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="chkMockup"> 
+                    <span id="guideText">플랫폼별 가이드 보기</span>
+                </label>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btnDownload" class="btn-primary">이미지 다운로드</button>
+            </div>
+        </main>
+
+
+        <aside class="sidebar right-panel">
+            <div class="ad-placeholder vertical">
+                <!-- <span>광고 영역 (160x600)</span> -->
+            </div>
+            
+            <!-- <div class="info-box"> -->
+                <!-- <h3>☕ 개발자 응원하기</h3> -->
+                <!-- <p>글썸이 유용했다면?</p> -->
+                <!-- <button class="btn-coffee" onclick="alert('준비 중입니다!')">커피 한 잔 사주기</button> -->
+            <!-- </div> -->
+
+            <div class="notice-section">
+                <h4>📢 공지사항</h4>
+                <ul class="notice-list">
+                    <li onclick="openNotice('kakao')">💡 카카오톡 썸네일 팁</li>
+                    <!-- <li onclick="openNotice('custom')">📏 직접 입력 모드 팁</li> -->
+                    <!-- <li onclick="openNotice('update')">🚀 v3.5 업데이트</li> -->
+                </ul>
+            </div>
+        </aside>
+
+    </div>
+
+    <div id="loadingModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <h3>이미지 생성 중...</h3>
+            <div class="ad-placeholder rect"><span>전면 광고 (300x250)</span></div>
+        </div>
+    </div>
+
+    <div id="noticeModal" class="modal hidden">
+        <div class="modal-content text-left">
+            <h3 id="noticeTitle">공지사항</h3>
+            <div id="noticeBody" class="modal-body-text"></div>
+            <button class="btn-secondary" onclick="closeNotice()">닫기</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
