@@ -15,6 +15,7 @@ const LIMITS = {
 };
 
 // [2] DOM 요소 선택
+// [2] DOM 요소 선택
 const els = {
     title: document.getElementById('inputTitle'),
     subtitle: document.getElementById('inputSubtitle'),
@@ -42,6 +43,7 @@ const els = {
     btnReset: document.getElementById('btnReset'),
     
     btnDownload: document.getElementById('btnDownload'),
+    btnCancelDownload: document.getElementById('btnCancelDownload'), // [여기가 추가되었습니다]
     loadingModal: document.getElementById('loadingModal'),
     saveStatus: document.getElementById('saveStatus'),
 
@@ -65,7 +67,7 @@ const themes = [
 const icons = ['🚀', '💻', '🎨', '💡', '🔥', '✨', '📝', '📚', '🎯', '✅', '❤️', '⭐', '💎', '🌈', '⚡', '👍', '👀'];
 
 const noticeContent = {
-    'basic': "글썸 사이트는 썸네일이 필요한데 간편하게 만들고 싶을 때 사용하는 사이트입니다.\n문의사항이 생긴다면 leej09@kakao.com로 보내주세요. 건강한 피드백은 항상 환영합니다.",
+    'basic': "글썸은 썸네일이 필요한데 간편하게 만들고 싶을 때 사용하는 사이트입니다.\n문의사항이 생긴다면 leej09@kakao.com로 보내주세요.\n건강한 피드백은 항상 환영합니다.",
     'kakao': "카카오톡 썸네일 가이드 (2:1)\n\n카톡 채팅방에서는 이미지의 정중앙(1:1)만 잘려서 보입니다. 중요한 글자는 가운데 Safe Area 안에 배치하세요.",
     'custom': `직접 입력 모드 팁\n\n- 디자인은 고화질(1200px 기준)로 유지되면서, 파일 크기만 입력하신 사이즈로 줄여서 저장됩니다.\n- 즉, 400x200을 입력해도 글자가 깨지지 않고 예쁘게 축소됩니다.`,
     'update': "v3.6 긴급 수정\n\n- 저장 시 검은 테두리(그림자) 생기는 문제 해결\n- 작은 사이즈 저장 시 디자인 깨짐 해결 (자동 리사이징 적용)"
@@ -275,16 +277,24 @@ window.closeNotice = function() {
 };
 
 // [6] 핵심 수정: 다운로드 로직 (그림자 제거 & 리샘플링)
+// [6] 핵심 수정: 다운로드 로직 (취소 기능 및 스타일 복구 포함)
+let downloadTimer = null; // 취소를 위해 타이머 ID를 저장할 변수
+
 els.btnDownload.addEventListener('click', () => {
+    // 1. 모달 띄우기 및 목업 숨기기
     els.loadingModal.classList.remove('hidden');
     const wasMockupChecked = els.chkMockup.checked;
     els.mockupOverlay.classList.add('hidden');
 
-    // [1] 그림자 임시 제거 (테두리 문제 해결)
-    els.canvas.style.boxShadow = 'none';
+    // 2. 현재 상태(스타일) 저장 - 취소하거나 완료됐을 때 되돌리기 위함
+    const originalBoxShadow = els.canvas.style.boxShadow; 
+    const originalWidthStyle = els.canvas.style.width;
 
-    // [2] 목표 사이즈 계산
-    let finalWidth = 1200; // 기본값
+    // 3. 캡처를 위한 임시 스타일 적용 (그림자 제거 및 고해상도 렌더링 준비)
+    els.canvas.style.boxShadow = 'none';
+    
+    // 목표 사이즈 계산
+    let finalWidth = 1200; 
     let finalHeight = 600;
 
     if(els.sizeSelect.value === 'custom') {
@@ -296,26 +306,43 @@ els.btnDownload.addEventListener('click', () => {
         finalWidth = 1200; finalHeight = 1200;
     }
 
-    // [3] 렌더링용 임시 고해상도 사이즈 설정 (비율 유지)
-    // 화면에 보이는 요소의 크기를 강제로 '1200px' 너비 기준으로 맞춥니다.
-    // 그래야 폰트 크기(58px)가 딱 맞게 보입니다.
-    const originalWidthStyle = els.canvas.style.width;
+    // 폰트 크기 유지를 위해 렌더링 폭을 1200px로 고정
     const renderWidth = 1200; 
     els.canvas.style.width = renderWidth + "px";
 
-    setTimeout(() => {
+    // 4. [취소] 버튼 클릭 시 동작할 함수 정의
+    const handleCancel = () => {
+        // 예약된 다운로드 취소
+        if(downloadTimer) {
+            clearTimeout(downloadTimer);
+            downloadTimer = null;
+        }
+
+        // 스타일 원상복구 (매우 중요: 안 하면 화면이 깨진 채로 남음)
+        els.canvas.style.width = originalWidthStyle;
+        els.canvas.style.boxShadow = originalBoxShadow || ''; 
+        
+        // 모달 닫기 및 목업 복구
+        els.loadingModal.classList.add('hidden');
+        if(wasMockupChecked) els.mockupOverlay.classList.remove('hidden');
+    };
+
+    // 취소 버튼에 클릭 이벤트 연결 (한 번 클릭하면 덮어씌워지도록 onclick 사용)
+    els.btnCancelDownload.onclick = handleCancel;
+
+    // 5. 3초 대기 후 다운로드 실행
+    downloadTimer = setTimeout(() => {
         html2canvas(els.canvas, {
             scale: 2, // 고해상도 캡처
             backgroundColor: null,
             useCORS: true
         }).then(canvas => {
-            // [4] 리사이징 (원하는 사이즈로 줄이기)
+            // 리사이징 (원하는 사이즈로 줄이기)
             const finalCanvas = document.createElement('canvas');
             finalCanvas.width = finalWidth;
             finalCanvas.height = finalHeight;
             const ctx = finalCanvas.getContext('2d');
             
-            // 고해상도 이미지를 사용자 지정 사이즈로 그려넣기 (부드럽게 축소됨)
             ctx.drawImage(canvas, 0, 0, finalWidth, finalHeight);
 
             const link = document.createElement('a');
@@ -324,13 +351,15 @@ els.btnDownload.addEventListener('click', () => {
             link.href = finalCanvas.toDataURL('image/png');
             link.click();
 
-            // [5] 원상복구
+            // 완료 후 원상복구 (성공적으로 끝났을 때)
             els.canvas.style.width = originalWidthStyle;
-            els.canvas.style.boxShadow = ''; // 그림자 복구
+            els.canvas.style.boxShadow = originalBoxShadow || ''; 
             els.loadingModal.classList.add('hidden');
             if(wasMockupChecked) els.mockupOverlay.classList.remove('hidden');
+            
+            downloadTimer = null; // 타이머 초기화
         });
-    }, 3000); // 렌더링 안정화 대기
+    }, 3000); // 3초 대기
 });
 
 

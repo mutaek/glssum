@@ -130,12 +130,18 @@
     </div>
 
     <div id="loadingModal" class="modal hidden">
-        <div class="modal-content">
-            <div class="spinner"></div>
-            <h3>이미지 생성 중...</h3>
-            <div class="ad-placeholder rect"><span>전면 광고 (300x250)</span></div>
-        </div>
+    <div class="modal-content">
+        <div class="spinner"></div>
+        <h3>이미지 생성 중...</h3>
+        <p style="font-size: 13px; color: #888; margin-bottom: 20px;">잠시만 기다려 주세요.</p>
+        
+        <div class="ad-placeholder rect"><span>전면 광고 (300x250)</span></div>
+        
+        <button id="btnCancelDownload" class="btn-secondary" style="margin-top: 15px; width: 100%;">
+            취소하기
+        </button>
     </div>
+</div>
 
     <div id="noticeModal" class="modal hidden">
         <div class="modal-content text-left">
