@@ -260,6 +260,11 @@ function loadConfig() {
 }
 
 window.openNotice = function(key) {
+    els.noticeTitle.innerText = 
+    key === 'update' ? '📢 업데이트 안내' : 
+    key === 'custom' ? '📏 직접 입력 모드' : 
+    key === 'basic'  ? '📄 안내사항'
+    key === 'kakao'  ? '💡 카카오톡 가이드';
     els.noticeTitle.innerText = key === 'update' ? '📢 업데이트 안내' : (key === 'custom' ? '📏 직접 입력 모드' : '💡 카카오톡 가이드');
     els.noticeBody.innerText = noticeContent[key];
     els.noticeModal.classList.remove('hidden');
@@ -330,4 +335,5 @@ els.btnDownload.addEventListener('click', () => {
 
 
 init();
+
 
